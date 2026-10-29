@@ -1,0 +1,15 @@
+# Local development: just PostgreSQL. Run the app with `npm run dev` and the worker with `npm run worker`.
+#   docker compose -f docker-compose.dev.yml up -d
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: mercury
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - devdata:/var/lib/postgresql/data
+volumes:
+  devdata:

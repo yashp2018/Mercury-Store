@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+storage
+backups
+coverage
+*.tsbuildinfo
+npm-debug.log*
+docs/screenshots

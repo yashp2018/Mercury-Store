@@ -1,0 +1,97 @@
+# Production stack on one server: PostgreSQL, the web app, the background worker,
+# Caddy for HTTPS (automatic Let's Encrypt certificates) and a nightly database backup.
+#
+#   cp .env.example .env        # fill in the REQUIRED values, set DEMO_MODE=false
+#   echo "DOMAIN=www.example.in" >> .env
+#   docker compose up -d --build
+#
+# See docs/DEPLOY.md for the full checklist.
+
+x-app: &app
+  build:
+    context: .
+    args:
+      NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${NEXT_SERVER_ACTIONS_ENCRYPTION_KEY:-}
+  image: mercury-alliance:latest
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://mercury:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/mercury
+    STORAGE_LOCAL_DIR: /app/storage
+    TZ: Asia/Kolkata
+  volumes:
+    - uploads:/app/storage
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: mercury
+      POSTGRES_USER: mercury
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      TZ: Asia/Kolkata
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mercury -d mercury"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  web:
+    <<: *app
+    environment:
+      DATABASE_URL: postgres://mercury:${POSTGRES_PASSWORD}@db:5432/mercury
+      STORAGE_LOCAL_DIR: /app/storage
+      TZ: Asia/Kolkata
+      RUN_MIGRATIONS: "true"
+    expose:
+      - "3000"
+
+  worker:
+    <<: *app
+    command: ["npm", "run", "worker"]
+    depends_on:
+      db:
+        condition: service_healthy
+      web:
+        condition: service_started
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env, e.g. www.mercuryalliance.in}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    restart: unless-stopped
+
+  backup:
+    image: postgres:16
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Asia/Kolkata
+    volumes:
+      - ./backups:/backups
+      - ./deploy/backup.sh:/backup.sh:ro
+    entrypoint: ["sh", "/backup.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:

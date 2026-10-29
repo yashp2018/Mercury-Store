@@ -1,0 +1,17 @@
+# HTTPS in front of the web app. Caddy gets and renews the certificate on its own.
+# Point your domain's A record at this server before starting.
+{$DOMAIN} {
+	encode zstd gzip
+	# Uploads (KYC documents) can be up to 24 MB per form.
+	request_body {
+		max_size 25MB
+	}
+	reverse_proxy web:3000 {
+		header_up X-Forwarded-Host {host}
+		header_up X-Real-IP {remote_host}
+	}
+	log {
+		output stdout
+		format console
+	}
+}
