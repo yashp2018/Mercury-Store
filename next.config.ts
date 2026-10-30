@@ -15,6 +15,7 @@ const allowedOrigins = (process.env.SERVER_ACTIONS_ALLOWED_ORIGINS ?? "")
   .filter(Boolean);
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   poweredByHeader: false,
   serverExternalPackages: ["pg"],
   experimental: {
