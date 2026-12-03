@@ -147,3 +147,5 @@ This software follows the plan you approved, but whether the plan may be offered
 - Have a lawyer review the plan and the terms against the Consumer Protection (Direct Selling) Rules, 2021 and the Prize Chits and Money Circulation Schemes (Banning) Act, 1978. The site already shows income disclaimers, a 7-day full-refund window, a grievance page and versioned terms that every member accepts.
 - Have your CA confirm the TDS treatment and rates. The 2% placeholder matches section 194H as amended from 1 October 2024; set the confirmed rates in Admin → Plan settings. Admin → Reports gives quarterly TDS data by PAN for your returns.
 - Fill in the company details, grievance officer and policies in Admin → Content, so they appear in the footer and on the legal pages.
+#   m e r c u r y a l l i a n c e  
+ 
