@@ -148,4 +148,5 @@ This software follows the plan you approved, but whether the plan may be offered
 - Have your CA confirm the TDS treatment and rates. The 2% placeholder matches section 194H as amended from 1 October 2024; set the confirmed rates in Admin → Plan settings. Admin → Reports gives quarterly TDS data by PAN for your returns.
 - Fill in the company details, grievance officer and policies in Admin → Content, so they appear in the footer and on the legal pages.
 #   m e r c u r y a l l i a n c e  
+ #   m e r c u r y a l l i a n c e  
  
